@@ -46,6 +46,30 @@ Each service owns its own database (database-per-service pattern, H2 in-memory b
 
 Java 17 - Spring Boot 3 - Spring Cloud 2023.0.1 - Netflix Eureka - Spring Cloud Config - Spring Cloud OpenFeign - Spring Data JPA - H2 / MySQL - Maven (multi-module)
 
+## Configuration Structure
+
+`config-server` runs in `native` profile and serves files out of `config-server/src/main/resources/config-repo/`:
+
+```
+config-repo/
+├── application.yml          # shared by every service: Eureka URL, instance settings,
+│                              management endpoint exposure, logging levels
+├── product-service.yml       # port 8081, H2 productdb, JPA settings
+├── inventory-service.yml     # port 8082, H2 inventorydb, JPA settings
+├── payment-service.yml       # port 8083, H2 paymentdb, JPA settings
+└── order-service.yml         # port 8084, H2 orderdb, JPA settings, Feign client timeouts
+```
+
+Spring Cloud Config's native backend matches files by `spring.application.name`, so each
+service only ever sees `application.yml` plus its own `<service-name>.yml`, merged together
+(its own file wins on overlapping keys). Each service's local `src/main/resources/application.yml`
+is intentionally minimal — just its `spring.application.name`, the `spring.config.import` pointer
+to `config-server`, and a couple of fallback values (port, Eureka URL) used only if the config
+server happens to be unreachable at startup.
+
+To change a service's port, datasource, or add new shared settings, edit the relevant file in
+`config-repo/` rather than the service's own `application.yml`.
+
 ## Running Locally
 
 Build everything from the root:

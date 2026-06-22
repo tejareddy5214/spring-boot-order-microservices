@@ -1,0 +1,12 @@
+# Config served only to clients with spring.application.name: inventory-service
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:inventorydb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true

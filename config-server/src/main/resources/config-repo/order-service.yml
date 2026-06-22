@@ -1,0 +1,20 @@
+# Config served only to clients with spring.application.name: order-service
+server:
+  port: 8084
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:orderdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+# Timeouts for the outbound Feign calls to product/inventory/payment services
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 3000
+        readTimeout: 5000

@@ -1,18 +1,16 @@
-server:
-  port: 8082
-
+# Identity + Config Server location only. Port, datasource, JPA, Eureka,
+# and logging settings are fetched from config-server's config-repo
+# (see application.yml + inventory-service.yml in that repo) and applied
+# on top of any local defaults below.
 spring:
   application:
     name: inventory-service
   config:
     import: optional:configserver:http://localhost:8888
-  datasource:
-    url: jdbc:h2:mem:inventorydb;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
+
+# Fallback values used only if config-server is unreachable at startup.
+server:
+  port: 8082
 
 eureka:
   client:
